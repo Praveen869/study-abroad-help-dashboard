@@ -1,36 +1,159 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudyAbroadHelp Dashboard
 
-## Getting Started
+A modern, responsive, and production-ready dashboard application built with **Next.js**, **Material UI (MUI)**, **Zustand**, and **NextAuth.js** as part of a frontend technical assessment.
 
-First, run the development server:
+---
+
+## 🚀 Live Preview
+
+> Run locally using the steps below.
+
+---
+
+## 🛠 Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| [Next.js 16](https://nextjs.org/) | React framework with App Router and SSR |
+| [Material UI (MUI v9)](https://mui.com/) | Component library and theming |
+| [Zustand v5](https://zustand-demo.pmnd.rs/) | Lightweight global state management |
+| [NextAuth.js v4](https://next-auth.js.org/) | Secure session-based authentication |
+| [Axios](https://axios-http.com/) | HTTP client for API requests |
+| [TypeScript](https://www.typescriptlang.org/) | Type safety throughout the codebase |
+
+---
+
+## ⚙️ Setup Instructions
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/your-username/your-repo-name.git
+cd your-repo-name
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Copy the example env file and fill in your values:
+
+```bash
+cp .env.example .env.local
+```
+
+Open `.env.local` and set:
+
+```env
+NEXTAUTH_SECRET=your_strong_random_secret_here
+NEXTAUTH_URL=http://localhost:3000
+```
+
+> To generate a secure secret: `openssl rand -base64 32`
+
+### 4. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🔐 Login Credentials
 
-## Learn More
+This app authenticates against the [DummyJSON](https://dummyjson.com/docs/auth) API. Use any valid DummyJSON user:
 
-To learn more about Next.js, take a look at the following resources:
+| Field | Value |
+|---|---|
+| Username | `emilys` |
+| Password | `emilyspass` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🌐 API — DummyJSON
 
-## Deploy on Vercel
+All data is fetched from [https://dummyjson.com](https://dummyjson.com), a free fake REST API for testing.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Endpoint | Description |
+|---|---|
+| `POST /auth/login` | User authentication |
+| `GET /users` | Paginated list of users |
+| `GET /users/search?q=` | Search users by name |
+| `GET /users/:id` | Single user detail |
+| `GET /products` | Paginated list of products |
+| `GET /products/search?q=` | Search products |
+| `GET /products/categories` | All product categories |
+| `GET /products/category/:name` | Products filtered by category |
+| `GET /products/:id` | Single product detail |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 🗂 Project Structure
+
+```
+src/
+├── app/
+│   ├── api/auth/[...nextauth]/  # NextAuth API route
+│   ├── login/                   # Login page
+│   ├── users/                   # Users list + detail pages
+│   ├── products/                # Products list + detail pages
+│   └── layout.tsx               # Root layout with providers
+├── components/
+│   ├── Header.tsx               # Navigation bar
+│   └── Providers.tsx            # MUI theme + session providers
+└── store/
+    ├── useAuthStore.ts          # Auth state (Zustand + persist)
+    ├── useUsersStore.ts         # Users state with caching
+    └── useProductsStore.ts      # Products state with caching
+```
+
+---
+
+## 🧠 State Management — Zustand
+
+[Zustand](https://github.com/pmndrs/zustand) was chosen over Redux for these reasons:
+
+- **Zero boilerplate** — no providers, reducers, or action types required
+- **Async actions built-in** — API calls live directly inside the store
+- **Tiny footprint** — ideal for small-to-medium apps where Redux is overkill
+- **Persistence** — the auth store uses `zustand/middleware` `persist` to survive page refreshes
+
+---
+
+## ⚡ Caching Strategy
+
+A **client-side cache** is implemented inside `useUsersStore` and `useProductsStore` to avoid redundant API calls.
+
+**How it works:**
+
+1. Each API call generates a unique `cacheKey` from its parameters (page, limit, search term, category).
+2. Before calling the API, the store checks if data for that key already exists in memory.
+3. **Cache hit** → data is instantly loaded from memory (no spinner, no network request).
+4. **Cache miss** → the API is called and the result is stored in the cache for future use.
+
+**Result:** Navigating between previously visited pages is instantaneous, providing a seamless user experience.
+
+---
+
+## 📋 Available Scripts
+
+```bash
+npm run dev      # Start development server
+npm run build    # Build for production
+npm run start    # Start production server
+npm run lint     # Run ESLint
+```
+
+---
+
+## 🔒 Security Notes
+
+- `.env.local` is **gitignored** and never committed
+- `NEXTAUTH_SECRET` must be a strong random string in production
+- No API keys or secrets are hardcoded in the source code
